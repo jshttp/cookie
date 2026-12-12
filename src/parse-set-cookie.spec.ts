@@ -171,6 +171,38 @@ describe("cookie.parseSetCookie", () => {
         maxAge: -1,
       });
     });
+
+    it("should parse max-age at the safe integer boundary", () => {
+      expect(parseSetCookie("key=value; Max-Age=9007199254740991")).toEqual({
+        name: "key",
+        value: "value",
+        maxAge: 9007199254740991,
+      });
+    });
+
+    it("should ignore max-age beyond the safe integer range", () => {
+      expect(parseSetCookie("key=value; Max-Age=9007199254740993")).toEqual({
+        name: "key",
+        value: "value",
+      });
+      expect(parseSetCookie("key=value; Max-Age=-9007199254740993")).toEqual({
+        name: "key",
+        value: "value",
+      });
+      expect(
+        parseSetCookie("key=value; Max-Age=999999999999999999999999999999"),
+      ).toEqual({
+        name: "key",
+        value: "value",
+      });
+    });
+
+    it("should ignore max-age that overflows to Infinity", () => {
+      expect(parseSetCookie(`key=value; Max-Age=${"9".repeat(400)}`)).toEqual({
+        name: "key",
+        value: "value",
+      });
+    });
   });
 
   describe('with "domain"', () => {
