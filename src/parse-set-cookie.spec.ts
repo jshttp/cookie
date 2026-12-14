@@ -203,6 +203,21 @@ describe("cookie.parseSetCookie", () => {
         value: "value",
       });
     });
+
+    it("should keep an earlier max-age when a later value is unsafe", () => {
+      expect(
+        parseSetCookie("key=value; Max-Age=60; Max-Age=9007199254740992"),
+      ).toEqual({
+        name: "key",
+        value: "value",
+        maxAge: 60,
+      });
+      expect(parseSetCookie("key=value; Max-Age=60; Max-Age=90")).toEqual({
+        name: "key",
+        value: "value",
+        maxAge: 90,
+      });
+    });
   });
 
   describe('with "domain"', () => {
