@@ -431,10 +431,12 @@ export function parseSetCookie(str: string, options?: ParseOptions): SetCookie {
         setCookie.partitioned = true;
         break;
       case "domain":
-        setCookie.domain = val;
+        // An empty Domain attribute is ignored, like other invalid
+        // attribute values, instead of overwriting an earlier one.
+        if (val) setCookie.domain = val;
         break;
       case "path":
-        setCookie.path = val;
+        if (val) setCookie.path = val;
         break;
       case "max-age":
         if (val && maxAgeRegExp.test(val)) setCookie.maxAge = Number(val);

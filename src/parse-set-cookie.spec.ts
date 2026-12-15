@@ -193,6 +193,21 @@ describe("cookie.parseSetCookie", () => {
     });
   });
 
+  it("should ignore empty domain and path attributes", () => {
+    expect(
+      parseSetCookie("key=value; Domain=example.com; Domain=; Path=/x; Path="),
+    ).toEqual({
+      name: "key",
+      value: "value",
+      domain: "example.com",
+      path: "/x",
+    });
+    expect(parseSetCookie("key=value; Domain; Path")).toEqual({
+      name: "key",
+      value: "value",
+    });
+  });
+
   describe('with "httpOnly"', () => {
     it("should set httpOnly to true when set", () => {
       expect(parseSetCookie("key=value; HttpOnly")).toEqual({
