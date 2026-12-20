@@ -181,6 +181,36 @@ describe("cookie.parseSetCookie", () => {
         domain: "example.com",
       });
     });
+
+    it("should ignore an empty domain", () => {
+      expect(parseSetCookie("key=value; Domain=")).toEqual({
+        name: "key",
+        value: "value",
+      });
+      expect(parseSetCookie("key=value; Domain")).toEqual({
+        name: "key",
+        value: "value",
+      });
+    });
+
+    it("should ignore an invalid domain", () => {
+      for (const domain of ["x_y.com", "example.com.", "-example.com"]) {
+        expect(parseSetCookie(`key=value; Domain=${domain}`)).toEqual({
+          name: "key",
+          value: "value",
+        });
+      }
+    });
+
+    it("should keep an earlier domain when a later one is invalid", () => {
+      expect(
+        parseSetCookie("key=value; Domain=example.com; Domain=x_y.com"),
+      ).toEqual({
+        name: "key",
+        value: "value",
+        domain: "example.com",
+      });
+    });
   });
 
   describe('with "path"', () => {
@@ -190,6 +220,34 @@ describe("cookie.parseSetCookie", () => {
         value: "value",
         path: "/some/path",
       });
+    });
+
+    it("should ignore an empty path", () => {
+      expect(parseSetCookie("key=value; Path=")).toEqual({
+        name: "key",
+        value: "value",
+      });
+      expect(parseSetCookie("key=value; Path")).toEqual({
+        name: "key",
+        value: "value",
+      });
+    });
+
+    it("should ignore an invalid path", () => {
+      expect(parseSetCookie("key=value; Path=/café")).toEqual({
+        name: "key",
+        value: "value",
+      });
+    });
+
+    it("should keep an earlier path when a later one is invalid", () => {
+      expect(parseSetCookie("key=value; Path=/some/path; Path=/café")).toEqual(
+        {
+          name: "key",
+          value: "value",
+          path: "/some/path",
+        },
+      );
     });
   });
 
