@@ -112,8 +112,9 @@ export type Cookies = Record<string, string | undefined>;
 export function parseCookie(str: string, options?: ParseOptions): Cookies {
   const obj: Cookies = new NullObject();
   const len = str.length;
-  // RFC 6265 sec 4.1.1, RFC 2616 2.2 defines a cookie name consists of one char minimum, plus '='.
-  if (len < 2) return obj;
+  // A lone '=' is an empty-name, empty-value cookie, consistent with
+  // ' = ' and '=x'; only the empty string has no pair to parse.
+  if (len === 0) return obj;
 
   const dec = options?.decode ?? defaultDecode;
   let index = 0;

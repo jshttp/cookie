@@ -35,6 +35,8 @@ describe("cookie.parseCookie", function () {
   it("should parse cookie with minimum length", function () {
     expect(cookie.parseCookie("f=")).toEqual({ f: "" });
     expect(cookie.parseCookie("f=;b=")).toEqual({ f: "", b: "" });
+    expect(cookie.parseCookie("=")).toEqual({ "": "" });
+    expect(cookie.parseCookie("f")).toEqual({});
   });
 
   it("should URL-decode values", function () {
