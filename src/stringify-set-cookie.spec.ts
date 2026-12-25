@@ -31,6 +31,21 @@ describe("cookie.stringifySetCookie", () => {
     expect(stringifySetCookie({ name: "foo", value: "" })).toEqual("foo=");
   });
 
+  it.each([["\ud800"], ["foo\udc00bar"]])(
+    "should throw for value with a lone surrogate: %j",
+    (value) => {
+      expect(() => stringifySetCookie({ name: "foo", value })).toThrow(
+        /cookie value is invalid/,
+      );
+    },
+  );
+
+  it("should encode the string form of a non-string value", () => {
+    const value = { toString: () => "foo bar" } as unknown as string;
+
+    expect(stringifySetCookie({ name: "foo", value })).toEqual("foo=foo%20bar");
+  });
+
   it("should serialize with options", () => {
     expect(
       stringifySetCookie(
