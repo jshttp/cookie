@@ -529,5 +529,10 @@ function defaultDecode(str: string): string {
  * URL-encode string value. Optimized to skip native call for roundtrip-safe cookie-octet values.
  */
 function defaultEncode(str: string): string {
-  return cookieOctetInvalidRegExp.test(str) ? encodeURIComponent(str) : str;
+  if (!cookieOctetInvalidRegExp.test(str)) return str;
+  // encodeURIComponent throws a URIError on a lone surrogate
+  if (!String(str).isWellFormed()) {
+    throw new TypeError(`cookie value is invalid: ${str}`);
+  }
+  return encodeURIComponent(str);
 }

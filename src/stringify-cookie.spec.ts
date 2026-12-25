@@ -114,6 +114,12 @@ describe("cookie.stringifyCookie", () => {
     );
   });
 
+  it("should error on values with a lone surrogate", () => {
+    expect(() => stringifyCookie({ test: "\ud800" })).toThrow(
+      /cookie value is invalid/,
+    );
+  });
+
   it.each([
     ["foo!bar"],
     ["foo#bar"],
